@@ -12,3 +12,8 @@ MIT license. No personal data in this repo.
 ## Signature
 `filters.json.sig` is a base64 DER ECDSA P-256 / SHA-256 signature over the exact bytes of `filters.json`; the public key is `pubkey.pem` (also embedded in the app). The app rejects a list whose signature does not verify.
 `./verify.sh` checks it with openssl. `FILTERS_SIGNING_KEY=/path/to/private.pem ./sign.sh` signs after a version bump. The private key is not in this repo.
+
+## Fetching rules for the app
+- Fetch `filters.json` and `filters.json.sig` from the same base URL, then verify before applying; on any failure try the next base.
+- jsDelivr `@main` is cached per PoP and can serve mixed-age files for a while after a push (observed 2026-12-05: fresh `.sig` with a stale `filters.json`, signature fails). This is safe under verification (update is skipped) but means the fallback may lag.
+- For an immutable fallback, pin the commit: `https://cdn.jsdelivr.net/gh/StarryuB/ytfocus-filters@<sha>/filters.json` (+ `.sig`), with `<sha>` from `https://api.github.com/repos/StarryuB/ytfocus-filters/commits/main`. Pinned files verify immediately after a push.
