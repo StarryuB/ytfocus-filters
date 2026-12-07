@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 : "${FILTERS_SIGNING_KEY:?set FILTERS_SIGNING_KEY to the private key path}"
 ver=$(python3 -c 'import json;print(json.load(open("filters.json"))["version"])')
 echo "signing filters.json version $ver"
-openssl dgst -sha256 -sign "$FILTERS_SIGNING_KEY" -out /tmp/filters.sig.der filters.json
-base64 -w0 /tmp/filters.sig.der > filters.json.sig
-rm -f /tmp/filters.sig.der
+der=$(mktemp); trap 'rm -f "$der"' EXIT
+openssl dgst -sha256 -sign "$FILTERS_SIGNING_KEY" -out "$der" filters.json
+base64 -w0 "$der" > filters.json.sig
 ./verify.sh
